@@ -1,6 +1,6 @@
 # Isolated Hermes lifecycle test driver; never install into production Hermes.
 -r requirements.txt
-PyYAML==6.0.3
+PyYAML==6.0.4
 python-dotenv==1.2.4
 rich==15.0.0
 ruamel.yaml==0.19.1
