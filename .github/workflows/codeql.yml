@@ -30,17 +30,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # CodeQL bundle v2.27.4: update asset IDs and checksums together.
+        # CodeQL bundle v2.27.6: update asset IDs and checksums together.
         include:
           - language: python
-            bundle_asset: '692239340'
-            bundle_sha256: d862cb11aff035988f178703b69751be072f2aa7e76616f16bb725a207b50b7d
+            bundle_asset: '772595380'
+            bundle_sha256: 1e7d6480d37634a2d3e205c59ae3ecf665e849ac1234f100f42376bc91b17d36
           - language: javascript-typescript
-            bundle_asset: '692239234'
-            bundle_sha256: 082e798c97831283a2a5f69e9198c51270e5767013d5333daeeab6520af9ce72
+            bundle_asset: '772595340'
+            bundle_sha256: 872a02eaa11b6ed6dac33796d1b964827d12ab93582db5479de579ea8f6a3539
           - language: actions
-            bundle_asset: '692238277'
-            bundle_sha256: f12b84c1ed3540c54691257ddea1b72b62f785c8bb3eca907562c6a8a2361d32
+            bundle_asset: '772593673'
+            bundle_sha256: 3cbe676d1ed731d0befbdc9fb6637c8957e8e3ac389adbc3d75a6cb9f2cc20cc
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -56,12 +56,12 @@ jobs:
             --output "$RUNNER_TEMP/codeql-bundle.tar.zst" \
             "https://api.github.com/repos/github/codeql-action/releases/assets/$BUNDLE_ASSET"
           printf '%s  %s\n' "$BUNDLE_SHA256" "$RUNNER_TEMP/codeql-bundle.tar.zst" | sha256sum --check --strict
-      - uses: github/codeql-action/init@33d7b85da1a04171e211befe2c739303b9a4c066 # v4
+      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           tools: ${{ runner.temp }}/codeql-bundle.tar.zst
           languages: ${{ matrix.language }}
           build-mode: none
           queries: security-extended
-      - uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066 # v4
+      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: /language:${{ matrix.language }}
