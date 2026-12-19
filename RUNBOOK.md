@@ -438,14 +438,24 @@ and GitHub Actions updates; updates are not automatically merged. CodeQL action
 updates are grouped so `init` and `analyze` retain the same version. Scanner binary
 versions and archive SHA-256 pins in `security.yml` need deliberate maintenance too.
 
-CodeQL uses the official per-language Linux bundles from CLI v2.27.6. The workflow
-downloads them through GitHub's public release-asset API with bounded retries,
-verifies each pinned SHA-256 checksum, and passes the local archive to the
-supported `init` action's `tools` input. This avoids the release download URLs
-that repeatedly returned HTTP 504. Python, JavaScript/TypeScript, and Actions
-still run the extended security queries. Review CLI compatibility when updating
-the CodeQL action; update all three bundle asset IDs and checksums together in
-`codeql.yml` when upgrading the CLI, then require all language jobs to pass.
+CodeQL uses the official per-language Linux bundles from CLI v2.27.6. The download
+step authenticates to GitHub's release-asset API with the job token to avoid the
+anonymous per-IP quota. On transfer failure, including HTTP 403, it tries the
+same asset through the public release URL without credentials. Both routes use
+bounded retries. The API remains first because direct downloads have returned
+HTTP 504. A checksum mismatch stops the job immediately. Only verified archives
+reach the `init` action's `tools` input.
+
+For a failed download, check the HTTP status, curl exit code and redirect count.
+A 403 with zero redirects and `remaining=0` indicates an exhausted API quota.
+After a redirect the headers describe the final response. Avoid verbose curl
+traces, which can expose credentials or signed URLs. When upgrading the CLI,
+update `BUNDLE_VERSION`, filenames, asset IDs and SHA-256 pins together in
+`codeql.yml`. Verify the extended queries for Python, JavaScript/TypeScript and
+Actions after CLI or action updates.
+
+The offline CodeQL regression tests run the workflow's Bash step with a fake
+curl and require GNU `sha256sum` (`gsha256sum` from coreutils on macOS).
 
 Run the additional local checks in the isolated test environment:
 
@@ -454,6 +464,7 @@ Run the additional local checks in the isolated test environment:
 .venv/bin/python -B scripts/check_package.py
 .venv/bin/python -B -m unittest discover -s tests -p 'check_release.py' -v
 .venv/bin/python -B -m unittest discover -s tests -p 'check_catalog.py' -v
+.venv/bin/python -B -m unittest discover -s tests -p 'check_codeql.py' -v
 .venv/bin/python -m bandit -r dashboard __init__.py --severity-level medium
 .venv/bin/python -m pip_audit -r tests/requirements.txt --progress-spinner off
 .venv/bin/python -m pip_audit -r tests/ci-requirements.txt --progress-spinner off
