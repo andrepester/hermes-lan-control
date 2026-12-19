@@ -78,6 +78,7 @@ jobs:
       - run: python -B scripts/check_package.py
       - run: python -B -m unittest discover -s tests -p 'check_release.py' -v
       - run: python -B -m unittest discover -s tests -p 'check_catalog.py' -v
+      - run: python -B -m unittest discover -s tests -p 'check_codeql.py' -v
       - name: Reject private files and generated output in Git
         shell: bash
         run: |
