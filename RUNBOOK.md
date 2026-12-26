@@ -438,7 +438,7 @@ and GitHub Actions updates; updates are not automatically merged. CodeQL action
 updates are grouped so `init` and `analyze` retain the same version. Scanner binary
 versions and archive SHA-256 pins in `security.yml` need deliberate maintenance too.
 
-CodeQL uses the official per-language Linux bundles from CLI v2.27.6. The download
+CodeQL uses the official per-language Linux bundles from CLI v2.27.7. The download
 step authenticates to GitHub's release-asset API with the job token to avoid the
 anonymous per-IP quota. On transfer failure, including HTTP 403, it tries the
 same asset through the public release URL without credentials. Both routes use
